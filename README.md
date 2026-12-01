@@ -1,7 +1,8 @@
 # 삐약메모 🐤
 
 바탕화면을 걸어 다니는 노란 픽셀 병아리 메모장이에요.
-병아리를 두 번 클릭하면 쪽지를 물어다 붙여 줘요. **무료 · 광고 없음 · 회원 가입 없음 · 인터넷 연결 없음.**
+병아리를 두 번 클릭하면 쪽지를 물어다 붙여 줘요. **무료 · 광고 없음 · 회원 가입 없음 · 쪽지는 내 기기에만 저장.**
+PC판은 인터넷에 연결하지 않아요. 휴대폰판은 새 버전을 확인하고 받을 때만 인터넷을 써요.
 
 ![삐약메모](images/cover.png)
 
@@ -11,9 +12,12 @@
 |---|---|---|
 | **PC판 (윈도우 10 · 11)** | `PiyakMemo-PC-Setup.exe` | [받기](https://github.com/dd1014/piyak-memo-download/releases/latest/download/PiyakMemo-PC-Setup.exe) |
 | PC판 사용 설명서 | `PiyakMemo-PC-Guide.txt` | [받기](https://github.com/dd1014/piyak-memo-download/releases/latest/download/PiyakMemo-PC-Guide.txt) |
-| **휴대폰판 (안드로이드 전용)** | `PiyakMemo-Android.apk` | [받기](https://github.com/dd1014/piyak-memo-download/releases/latest/download/PiyakMemo-Android.apk) |
+| **휴대폰판 (안드로이드 전용)** | `piyak-memo-(버전).apk` | [최신 판 받기 페이지](https://github.com/dd1014/piyak-memo-release/releases/latest) |
 
-이전 판과 바뀐 내용은 [릴리스](https://github.com/dd1014/piyak-memo-download/releases)에서 볼 수 있어요.
+휴대폰판은 따로 있는 [업데이트 저장소](https://github.com/dd1014/piyak-memo-release/releases/latest)에서 받아요. 그 화면의 **Assets**에서 `.apk` 파일을 누르면 돼요.
+한 번 설치하면 새 버전은 앱 안의 **[업데이트]**로 받을 수 있어요.
+
+PC판의 이전 판과 바뀐 내용은 [릴리스](https://github.com/dd1014/piyak-memo-download/releases)에서 볼 수 있어요.
 아이폰은 지원하지 않아요.
 
 ## PC판 설치하는 법
@@ -27,7 +31,7 @@
 - 지우려면: 병아리 오른쪽 클릭 → 「제거」 (써 둔 쪽지는 저장 폴더에 남아요)
 
 ## 휴대폰판 설치하는 법
-1. 휴대폰에서 `PiyakMemo-Android.apk`를 받아서 눌러요.
+1. 휴대폰에서 [최신 판 받기 페이지](https://github.com/dd1014/piyak-memo-release/releases/latest)를 열고, `piyak-memo-(버전).apk`를 받아서 눌러요.
 2. 「출처를 알 수 없는 앱」 안내가 나오면 **[설정] → 허용**을 켜고 돌아와 **[설치]**를 눌러요.
    플레이 스토어에서 받은 앱이 아니라서 나오는 안내예요.
 
@@ -37,7 +41,7 @@
 2. 휴대폰 **설정 → 애플리케이션 → 삐약메모 → 오른쪽 위 ⋮ → 「제한된 설정 허용」**
 3. 다시 스위치를 켜요.
 
-<img src="images/phone-guide.png" alt="휴대폰 사용 가이드" width="420">
+자세한 사용법은 앱 안의 설명서를 보세요.
 
 ## 이런 걸 할 수 있어요
 - 포스트잇 같은 쪽지(색 5가지) · 첫 줄은 제목
@@ -52,6 +56,21 @@
 
 ![삐약이 모션](images/motions.png)
 
+## 소스 코드
+| 폴더 | 무엇 |
+|---|---|
+| `bird/` | PC판(파이썬 · Tk)과 휴대폰 화면(`bird/web/`) |
+| `android/` | 안드로이드 앱(자바) · 빌드 스크립트 |
+
+**오픈소스가 아니라 「개인 사용 · 수정 허용」 공개예요.** 읽고, 혼자 쓰려고 고쳐 쓰는 것은 되지만 나눠 주거나 판매하는 것은 안 돼요. 자세한 조건은 [LICENSE.md](LICENSE.md).
+
+**직접 실행해 보기** (윈도우 · Python 3.12)
+```text
+py -3.12 bird/memo_bird.py
+```
+- PC 설치 파일 만들기: PyInstaller 를 깐 뒤 `bird` 폴더에서 `python build.py --no-police`
+- 안드로이드: JDK 17 · Android SDK(build-tools 34.0.0 · android-34) · Pillow 가 필요해요. `android/build_apk.py` 는 정해 둔 서명 열쇠가 있어야 만들어져요(서명 열쇠는 공개하지 않아요). 직접 만들 때는 환경 변수 `PIYAK_KS_PASS` 를 정하고 `--new-key` 로 내 열쇠를 만든 뒤, 파일 안의 `KEY_SHA256` 을 바꾸세요. 이렇게 만든 앱은 배포판 위에 덮어 설치되지 않고, 앱 안 업데이트 주소(`Updater.java`)는 직접 바꿔야 해요.
+
 ## 이용 안내 · 저작권
 © 2026 몽글픽셀. All rights reserved.
 프로그램, 병아리 캐릭터(삐약이), 그림, 설명서의 저작권은 몽글픽셀에 있어요.
@@ -62,9 +81,9 @@
   - 판매하거나 유료 상품에 넣는 것
   - 고쳐서 내가 만든 것처럼 배포하는 것
   - 삐약이 캐릭터로 스티커 · 이모티콘 · 굿즈 같은 상품을 만드는 것
-  - 프로그램을 분해해서 코드나 그림을 가져다 쓰는 것
+  - 코드나 그림을 가져다 다른 프로그램에 쓰는 것
 - 다른 사람에게 알리고 싶다면 설치 파일 대신 **이 페이지 주소**를 알려 주세요.
 - 있는 그대로 제공돼요. 쪽지가 사라지는 등의 문제에는 책임지지 못해요. 중요한 쪽지는 따로 파일로도 저장해 두세요.
 - 오픈소스(파이썬 · Tcl/Tk 등)를 사용해 만들었어요. 그 저작권은 각 제작자에게 있어요.
-- 이 저장소에는 설치 파일과 안내만 있어요. 프로그램 코드는 공개하지 않아요.
+- 코드는 위 「소스 코드」와 [LICENSE.md](LICENSE.md)의 조건으로 공개해요.
 - 문의 · 허락 없이 퍼진 것을 발견하면: minidy346@naver.com

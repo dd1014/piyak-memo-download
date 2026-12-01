@@ -1,0 +1,16 @@
+# 서명 열쇠 — 절대 올리지 않음
+*.keystore
+*.jks
+*.idsig
+
+# 파이썬
+.venv/
+__pycache__/
+*.pyc
+
+# 빌드 중간물 · 결과물
+bird/build/
+bird/dist/
+bird/*.spec
+android/out/
+dist/

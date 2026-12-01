@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#ffd65a">
+<meta name="description" content="노란 병아리가 쪽지를 물어 오는 줄노트 메모장">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="삐약메모">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>삐약메모</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="listDeco" aria-hidden="true"></canvas>
+<div id="sky" aria-hidden="true"></div>
+<div id="room" aria-hidden="true"></div>
+<header class="top">
+  <h1><canvas id="logo" width="30" height="30" aria-hidden="true"></canvas>삐약메모<small id="ver"></small></h1>
+  <div class="topbtns">
+    <button id="btnSaves" class="pixbtn small" aria-label="저장 목록">저장 목록</button>
+    <button id="btnSettings" class="pixbtn small nofloat" aria-label="설정">설정</button>
+    <button id="btnFloatClose" class="pixbtn small onlyfloat" aria-label="닫기">✕</button>
+  </div>
+</header>
+
+<main id="list" aria-label="쪽지 목록"></main>
+<p id="empty" hidden>쪽지가 없어요.<br>아래 <b>+</b> 단추를 누르거나<br>병아리를 <b>두 번 톡톡</b> 눌러 보세요.</p>
+
+<button id="fab" class="pixbtn fab" aria-label="새 쪽지">+</button>
+
+<section id="editor" hidden aria-label="쪽지">
+  <div class="paper" id="paper">
+    <canvas class="deco" id="paperDeco"></canvas>
+    <div class="bar">
+      <button class="txt" id="eBack" aria-label="목록으로">‹ 목록</button>
+      <button class="txt" id="eCheck" aria-label="체크박스">☑</button>
+      <span class="grow"></span>
+      <button class="icon" id="eSave" aria-label="저장"><img id="icoSave" alt=""></button>
+      <button class="txt more" id="eMore" aria-label="더 보기">⋯</button>
+      <button class="txt onlyfloat" id="eClose" aria-label="닫기">✕</button>
+    </div>
+    <input id="title" type="text" enterkeyhint="next" autocomplete="off" spellcheck="false" placeholder="제목" aria-label="쪽지 제목">
+    <button class="dd ddbadge" id="eDday" hidden aria-label="디데이 바꾸기"></button>
+    <textarea id="text" spellcheck="false" placeholder="여기에 쓰세요" aria-label="쪽지 내용"></textarea>
+    <div class="saved" id="savedTip" hidden>저장했어요</div>
+  </div>
+</section>
+
+<canvas id="bird" aria-hidden="true"></canvas>
+<div id="fx" aria-hidden="true"></div>
+<input type="file" id="fileTxt" accept=".txt,text/plain" hidden>
+<input type="file" id="fileBackup" accept=".json,application/json" hidden>
+
+<dialog id="dlgSettings" class="sheet settings">
+  <div class="sethead"><h2>설정</h2><button class="setx" id="btnCloseSettings" aria-label="닫기">✕</button></div>
+
+  <p class="sec">병아리</p>
+  <div class="card">
+    <div class="srow" id="rowChar"><span class="lbl">캐릭터<small id="charName"></small></span>
+      <span class="picker"><button class="arrow" id="charPrev" aria-label="이전 캐릭터">◀</button><canvas id="charPic" width="30" height="30" aria-hidden="true"></canvas><button class="arrow" id="charNext" aria-label="다음 캐릭터">▶</button></span></div>
+    <div class="srow"><span class="lbl">병아리 크기<small id="birdSizeTxt">보통</small></span>
+      <input type="range" id="setBird" min="1.2" max="3" step="0.1" aria-label="병아리 크기"></div>
+    <label class="srow"><span class="lbl"><span class="showlabel">병아리 보이기</span></span><input type="checkbox" class="sw" id="setShow"></label>
+  </div>
+
+  <p class="sec onlyappb">움직임</p>
+  <div class="card onlyappb">
+    <label class="srow"><span class="lbl">위치 고정<small>끌어서 놓은 자리에 그대로 있어요</small></span><input type="checkbox" class="sw" id="setStill"></label>
+    <div class="srow col"><span class="lbl">날아다니는 정도</span>
+      <div class="seg" id="setFly"><button data-v="0">적게</button><button data-v="1">보통</button><button data-v="2">많게</button></div></div>
+  </div>
+
+  <p class="sec onlyappb">앱 밖 동작</p>
+  <div class="card onlyappb">
+    <label class="srow"><span class="lbl">홈 화면 병아리<small id="homeTxt">꺼짐</small></span><input type="checkbox" class="sw" id="setHome"></label>
+    <label class="srow"><span class="lbl">다른 앱 위에서도 보이기<small id="everyTxt">끄면 홈 화면에서만 다녀요</small></span><input type="checkbox" class="sw" id="setEvery"></label>
+  </div>
+
+  <p class="sec">쪽지</p>
+  <div class="card">
+    <label class="srow"><span class="lbl">글씨체</span>
+      <select id="setFont">
+        <option value="gothic">고딕</option>
+        <option value="myeongjo">명조</option>
+        <option value="mono">고정폭</option>
+      </select></label>
+    <label class="srow"><span class="lbl">글자 크기</span>
+      <select id="setSize">
+        <option value="16">작게</option>
+        <option value="18">보통</option>
+        <option value="20">크게</option>
+        <option value="23">아주 크게</option>
+      </select></label>
+    <div class="preview" id="preview">삐약삐약! 오늘 할 일<br>· 우유 사기 · 3시 전화</div>
+  </div>
+
+  <p class="sec">백업 · 정보</p>
+  <div class="card">
+    <button class="srow link" id="btnExport"><span class="lbl">백업 내보내기<small>쪽지는 이 휴대폰 안에만 저장돼요</small></span><span class="go">›</span></button>
+    <button class="srow link" id="btnImport"><span class="lbl">백업 가져오기</span><span class="go">›</span></button>
+    <button class="srow link" id="btnGuide"><span class="lbl">사용 설명서</span><span class="go">›</span></button>
+    <button class="srow link" id="btnUpdCheck" hidden><span class="lbl">업데이트 확인<small>새 버전이 나오면 앱을 열 때 위쪽에 알려 줘요</small></span><span class="go">›</span></button>
+  </div>
+  <p class="setver" id="setVer"></p>
+  <p class="sign" aria-hidden="true">다예가 만들었지롱</p>
+</dialog>
+
+<dialog id="dlgMore" class="sheet menu">
+  <div class="colorrow"><h3>쪽지 색</h3><div id="mColors"></div></div>
+  <button class="pixbtn wide" id="mDday">디데이 달기</button>
+  <button class="pixbtn wide onlyappb" id="mRemind">⏰ 알림 맞추기</button>
+  <button class="pixbtn wide" id="mSaves">저장 목록 보기</button>
+  <button class="pixbtn wide onlyfloat" id="mBig">앱에서 크게 보기</button>
+  <button class="pixbtn wide nofloat" id="mDown">이 쪽지를 .txt 로 내려받기</button>
+  <button class="pixbtn wide nofloat" id="mOpen">.txt 파일 불러오기</button>
+  <button class="pixbtn wide danger" id="mDel">이 쪽지 지우기</button>
+  <button class="pixbtn wide small" id="mCancel">닫기</button>
+</dialog>
+
+<dialog id="dlgDday" class="sheet dday">
+  <h2>디데이</h2>
+  <div class="ddpick">
+    <div class="ddcol"><button class="pixbtn small" data-u="y" data-k="1" aria-label="년 올리기">▲</button><b id="ddY"></b><small>년</small><button class="pixbtn small" data-u="y" data-k="-1" aria-label="년 내리기">▼</button></div>
+    <div class="ddcol"><button class="pixbtn small" data-u="m" data-k="1" aria-label="월 올리기">▲</button><b id="ddM"></b><small>월</small><button class="pixbtn small" data-u="m" data-k="-1" aria-label="월 내리기">▼</button></div>
+    <div class="ddcol"><button class="pixbtn small" data-u="d" data-k="1" aria-label="일 올리기">▲</button><b id="ddD"></b><small>일</small><button class="pixbtn small" data-u="d" data-k="-1" aria-label="일 내리기">▼</button></div>
+  </div>
+  <p class="ddweek" id="ddWeek"></p>
+  <div class="ddbig far" id="ddPreview"></div>
+  <p class="ddsub" id="ddSub"></p>
+  <div class="ddquick">
+    <button class="pixbtn small" data-add="0">오늘</button>
+    <button class="pixbtn small" data-add="7">7일 뒤</button>
+    <button class="pixbtn small" data-add="30">30일 뒤</button>
+    <button class="pixbtn small" data-add="100">100일 뒤</button>
+  </div>
+  <div class="btns">
+    <button class="pixbtn small" id="ddClear">없애기</button>
+    <button class="pixbtn small" id="ddCancel">취소</button>
+    <button class="pixbtn" id="ddOk">확인</button>
+  </div>
+</dialog>
+
+<dialog id="dlgRemind" class="sheet dday remind">
+  <h2>⏰ 알림</h2>
+  <p class="hint">이 시간에 삐약이가 쪽지를 물고 와요 · 숫자를 눌러 직접 써도 돼요</p>
+  <div class="ddpick">
+    <div class="ddcol wide"><button class="pixbtn small" data-r="d" data-k="1" aria-label="하루 뒤로">▲</button><b id="rmDay"></b><small id="rmWeek"></small><button class="pixbtn small" data-r="d" data-k="-1" aria-label="하루 앞으로">▼</button></div>
+    <div class="ddcol"><button class="pixbtn small" data-r="h" data-k="1" aria-label="시 올리기">▲</button><input id="rmH" class="rmnum" type="text" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="시 직접 입력"><small>시</small><button class="pixbtn small" data-r="h" data-k="-1" aria-label="시 내리기">▼</button></div>
+    <div class="ddcol"><button class="pixbtn small" data-r="m" data-k="1" aria-label="분 올리기">▲</button><input id="rmM" class="rmnum" type="text" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="분 직접 입력"><small>분</small><button class="pixbtn small" data-r="m" data-k="-1" aria-label="분 내리기">▼</button></div>
+  </div>
+  <p class="ddsub" id="rmSub"></p>
+  <div class="ddquick">
+    <button class="pixbtn small" data-q="30">30분 뒤</button>
+    <button class="pixbtn small" data-q="60">1시간 뒤</button>
+    <button class="pixbtn small" data-q="night">밤 9시</button>
+    <button class="pixbtn small" data-q="morning">내일 아침 9시</button>
+  </div>
+  <div class="btns">
+    <button class="pixbtn small" id="rmClear">없애기</button>
+    <button class="pixbtn small" id="rmCancel">취소</button>
+    <button class="pixbtn" id="rmOk">확인</button>
+  </div>
+</dialog>
+
+<dialog id="dlgSaves" class="sheet saves">
+  <div class="sethead"><h2>저장 목록</h2><button class="setx" id="btnCloseSaves" aria-label="닫기">✕</button></div>
+  <p class="hint">저장 단추를 누를 때마다 여기에 기록돼요. 눌러서 불러오세요.</p>
+  <ul id="saveList"></ul>
+</dialog>
+
+<dialog id="dlgRecord" class="sheet menu record">
+  <div class="sethead"><h2 id="recTitle"></h2><button class="setx" id="recCancel" aria-label="닫기">✕</button></div>
+  <time id="recTime"></time>
+  <div id="recText" class="recText"></div>
+  <button class="pixbtn wide" id="recOpen">새 쪽지로 열기</button>
+  <button class="pixbtn wide small" id="recRestore">원래 쪽지를 이 내용으로 되돌리기</button>
+  <button class="pixbtn wide danger" id="recDel">이 기록 지우기</button>
+</dialog>
+
+<dialog id="dlgGuide" class="sheet guide">
+  <div id="guideText"></div>
+  <div class="btns"><button class="pixbtn" id="btnCloseGuide">닫기</button></div>
+</dialog>
+
+<div id="updBar" hidden><span id="updMsg"></span><button class="pixbtn small" id="updGo">업데이트</button><button class="updlater" id="updLater">나중에</button></div>
+
+<script src="sprites.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

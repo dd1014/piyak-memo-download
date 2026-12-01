@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">삐약메모</string>
+    <string name="widget_name">삐약메모 쪽지</string>
+    <string name="widget_desc">고른 쪽지 한 장을 홈 화면에 붙여 둬요</string>
+    <string name="pick_title">위젯에 붙일 쪽지 고르기</string>
+</resources>
